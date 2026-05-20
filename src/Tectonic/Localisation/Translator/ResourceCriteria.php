@@ -13,7 +13,7 @@ namespace Tectonic\Localisation\Translator;
 class ResourceCriteria
 {
     /**
-     * Stores the resources and their affiliated IDs for searching.
+     * Stores the resources and their associated fields and IDs for searching.
      */
     private array $resources = [];
 
@@ -23,9 +23,21 @@ class ResourceCriteria
     public function addResource(string $resource): void
     {
         if (!isset($this->resources[$resource])) {
-            $this->resources[$resource] = [];
+            $this->resources[$resource] = ['fields' => [], 'ids' => []];
         }
     }
+
+	public function addField(string $resource, string $field): void
+	{
+		if (!isset($this->resources[$resource])) {
+			$message = "Resource [$resource] does not exist. Make sure you've
+                registered it first via ResourceCriteria::addResource('$resource').'";
+
+			throw new \Exception($message);
+		}
+
+		$this->resources[$resource]['fields'][] = $field;
+	}
 
     /**
      * Returns true if the resource criteria is valid.
@@ -57,7 +69,7 @@ class ResourceCriteria
             throw new \Exception($message);
         }
 
-        $this->resources[$resource][] = $id;
+        $this->resources[$resource]['ids'][] = $id;
     }
 
     /**
@@ -68,12 +80,17 @@ class ResourceCriteria
         return array_keys($this->resources);
     }
 
+	public function getFields(string $resource): array
+	{
+		return $this->resources[$resource]['fields'];
+	}
+
     /**
      * Return all ids for a given resource.
      */
     public function getIds(string $resource): array
     {
-        return $this->resources[$resource];
+        return $this->resources[$resource]['ids'];
     }
 
     /**
@@ -81,14 +98,14 @@ class ResourceCriteria
      */
     public function forgetId(string $resource, int $id): void
     {
-        $key = array_search($id, $this->resources[$resource]);
-        unset($this->resources[$resource][$key]);
+        $key = array_search($id, $this->resources[$resource]['ids']);
+        unset($this->resources[$resource]['ids'][$key]);
     }
 
     public function forgetIds(string $resource, int ...$ids): void
     {
-        $this->resources[$resource] = array_filter(
-            $this->resources[$resource],
+        $this->resources[$resource]['ids'] = array_filter(
+            $this->resources[$resource]['ids'],
             fn($id) => !in_array($id, $ids)
         );
     }

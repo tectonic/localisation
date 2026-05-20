@@ -73,8 +73,8 @@ class ResourceCriteriaTest extends TestCase
         $all = $this->resourceCriteria->all();
         $this->assertCount(2, $all);
         $this->assertEquals(['resource', 'another'], array_keys($all));
-        $this->assertEquals([1, 3], $all['resource']);
-        $this->assertEquals([1], $all['another']);
+        $this->assertEquals([1, 3], $all['resource']['ids']);
+        $this->assertEquals([1], $all['another']['ids']);
     }
     
     public function testForgetIds()
@@ -88,4 +88,13 @@ class ResourceCriteriaTest extends TestCase
         $this->assertCount(1, $ids = $this->resourceCriteria->getIds('resource'));
         $this->assertEquals([3], array_values($ids));
     }
+
+	public function testResourceFieldsCanBeAdded()
+	{
+		$this->resourceCriteria->addResource('resource');
+		$this->resourceCriteria->addField('resource', 'field1');
+		$this->resourceCriteria->addField('resource', 'field2');
+		print_r($this->resourceCriteria->all());
+		$this->assertEquals(['resource' => ['fields' => ['field1', 'field2'], 'ids' => []]], $this->resourceCriteria->all());
+	}
 }
